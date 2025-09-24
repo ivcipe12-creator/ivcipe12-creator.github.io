@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameGoals - Objetivos Diarios para Gamers</title>
+    <style>
+        :root {
+            --primary-color: #6a11cb;
+            --secondary-color: #2575fc;
+            --accent-color: #ff2d75;
+            --dark-color: #0f0c29;
+            --light-color: #f8f9fa;
+            --success-color: #00b894;
+            --warning-color: #fdcb6e;
+            --danger-color: #e84393;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--dark-color), #24243e);
+            color: var(--light-color);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(15, 12, 41, 0.8);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(106, 17, 203, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color), var(--accent-color));
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #ff2d75, #6a11cb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.8;
+            margin-bottom: 15px;
+        }
+        
+        .date-display {
+            font-size: 1.1rem;
+            color: var(--warning-color);
+            font-weight: bold;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .stat-card {
+            background: rgba(15, 12, 41, 0.7);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid rgba(106, 17, 203, 0.3);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .total .stat-number {
+            color: var(--secondary-color);
+        }
+        
+        .completed .stat-number {
+            color: var(--success-color);
+        }
+        
+        .pending .stat-number {
+            color: var(--warning-color);
+        }
+        
+        .xp .stat-number {
+            color: var(--accent-color);
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .add-goal {
+            background: rgba(15, 12, 41, 0.8);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(106, 17, 203, 0.3);
+            height: fit-content;
+        }
+        
+        .add-goal h2 {
+            margin-bottom: 15px;
+            color: var(--secondary-color);
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 5px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--light-color);
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(106, 17, 203, 0.5);
+            border-radius: 8px;
+            font-size: 1rem;
+            background: rgba(15, 12, 41, 0.7);
+            color: var(--light-color);
+            transition: all 0.3s;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 2px rgba(37, 117, 252, 0.3);
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        button {
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(106, 17, 203, 0.4);
+        }
+        
+        .goals-section {
+            background: rgba(15, 12, 41, 0.8);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(106, 17, 203, 0.3);
+        }
+        
+        .goals-header {
+            padding: 15px 20px;
+            background: rgba(15, 12, 41, 0.9);
+            border-bottom: 1px solid rgba(106, 17, 203, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .goals-header h2 {
+            color: var(--secondary-color);
+        }
+        
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .filter-btn {
+            padding: 5px 10px;
+            background: rgba(15, 12, 41, 0.7);
+            border: 1px solid rgba(106, 17, 203, 0.5);
+            border-radius: 5px;
+            color: var(--light-color);
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+        
+        .filter-btn.active {
+            background: var(--secondary-color);
+        }
+        
+        .goals-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .goal-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(106, 17, 203, 0.2);
+            display: flex;
+            align-items: center;
+            transition: all 0.3s;
+        }
+        
+        .goal-item:hover {
+            background: rgba(106, 17, 203, 0.1);
+        }
+        
+        .goal-item:last-child {
+            border-bottom: none;
+        }
+        
+        .goal-item.completed {
+            opacity: 0.7;
+            background: rgba(0, 184, 148, 0.1);
+        }
+        
+        .goal-item.completed .goal-title {
+            text-decoration: line-through;
+        }
+        
+        .goal-checkbox {
+            margin-right: 15px;
+        }
+        
+        .goal-checkbox input {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        
+        .goal-info {
+            flex-grow: 1;
+        }
+        
+        .goal-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+            color: var(--light-color);
+        }
+        
+        .goal-description {
+            color: #aaa;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+        
+        .goal-meta {
+            display: flex;
+            gap: 10px;
+            font-size: 0.8rem;
+        }
+        
+        .goal-game {
+            background: rgba(37, 117, 252, 0.2);
+            padding: 3px 8px;
+            border-radius: 10px;
+        }
+        
+        .goal-priority {
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+        
+        .priority-high {
+            background: rgba(232, 67, 147, 0.2);
+            color: var(--danger-color);
+        }
+        
+        .priority-medium {
+            background: rgba(253, 203, 110, 0.2);
+            color: var(--warning-color);
+        }
+        
+        .priority-low {
+            background: rgba(0, 184, 148, 0.2);
+            color: var(--success-color);
+        }
+        
+        .goal-xp {
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+        
+        .goal-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .action-btn {
+            width: auto;
+            padding: 8px 12px;
+            font-size: 0.9rem;
+        }
+        
+        .delete-btn {
+            background: linear-gradient(90deg, #ff2d75, #e84393);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #777;
+        }
+        
+        .empty-state img {
+            max-width: 100px;
+            opacity: 0.5;
+            margin-bottom: 15px;
+        }
+        
+        .level-bar {
+            margin-top: 20px;
+            background: rgba(15, 12, 41, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(106, 17, 203, 0.3);
+        }
+        
+        .level-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .level-text {
+            font-weight: bold;
+            color: var(--warning-color);
+        }
+        
+        .xp-text {
+            color: var(--accent-color);
+        }
+        
+        .progress-bar {
+            height: 20px;
+            background: rgba(15, 12, 41, 0.5);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            border-radius: 10px;
+            transition: width 0.5s;
+        }
+        
+        /* Animaciones */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse {
+            animation: pulse 1s infinite;
+        }
+        
+        /* Scrollbar personalizado */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 12, 41, 0.5);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--secondary-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>GameGoals</h1>
+            <div class="subtitle">Tu gestor de objetivos diarios para videojuegos</div>
+            <div class="date-display" id="current-date"></div>
+        </header>
+        
+        <section class="stats">
+            <div class="stat-card total">
+                <div class="stat-number" id="total-goals">0</div>
+                <div>Misiones Totales</div>
+            </div>
+            <div class="stat-card completed">
+                <div class="stat-number" id="completed-goals">0</div>
+                <div>Misiones Completadas</div>
+            </div>
+            <div class="stat-card pending">
+                <div class="stat-number" id="pending-goals">0</div>
+                <div>Misiones Pendientes</div>
+            </div>
+            <div class="stat-card xp">
+                <div class="stat-number" id="total-xp">0</div>
+                <div>XP Ganada Hoy</div>
+            </div>
+        </section>
+        
+        <div class="main-content">
+            <section class="add-goal">
+                <h2>Nueva Misión</h2>
+                <form id="goal-form">
+                    <div class="form-group">
+                        <label for="goal-title">Título de la misión</label>
+                        <input type="text" id="goal-title" placeholder="Ej: Completar misión principal" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="goal-description">Descripción (opcional)</label>
+                        <textarea id="goal-description" placeholder="Detalles de la misión..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="goal-game">Juego</label>
+                        <input type="text" id="goal-game" placeholder="Ej: The Legend of Zelda" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="goal-priority">Prioridad</label>
+                        <select id="goal-priority">
+                            <option value="low">Baja</option>
+                            <option value="medium" selected>Media</option>
+                            <option value="high">Alta</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="goal-xp">XP de recompensa</label>
+                        <input type="number" id="goal-xp" min="10" max="1000" value="50" required>
+                    </div>
+                    <button type="submit">Agregar Misión</button>
+                </form>
+            </section>
+            
+            <section class="goals-section">
+                <div class="goals-header">
+                    <h2>Misiones de Hoy</h2>
+                    <div class="filter-buttons">
+                        <button class="filter-btn active" data-filter="all">Todas</button>
+                        <button class="filter-btn" data-filter="pending">Pendientes</button>
+                        <button class="filter-btn" data-filter="completed">Completadas</button>
+                    </div>
+                </div>
+                <div class="goals-list" id="goals-container">
+                    <div class="empty-state" id="empty-state">
+                        <p>No tienes misiones para hoy. ¡Agrega una para comenzar!</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+        
+        <section class="level-bar">
+            <div class="level-info">
+                <span class="level-text">Nivel: <span id="current-level">1</span></span>
+                <span class="xp-text">XP: <span id="current-xp">0</span>/<span id="next-level-xp">100</span></span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress" id="xp-progress" style="width: 0%"></div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Mostrar fecha actual
+        function updateDate() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('current-date').textContent = now.toLocaleDateString('es-ES', options);
+        }
+        
+        // Cargar objetivos desde localStorage
+        function loadGoals() {
+            const goals = JSON.parse(localStorage.getItem('gameGoals')) || [];
+            return goals;
+        }
+        
+        // Guardar objetivos en localStorage
+        function saveGoals(goals) {
+            localStorage.setItem('gameGoals', JSON.stringify(goals));
+        }
+        
+        // Cargar datos de nivel y XP
+        function loadGameData() {
+            const gameData = JSON.parse(localStorage.getItem('gameData')) || { level: 1, xp: 0, totalXp: 0 };
+            return gameData;
+        }
+        
+        // Guardar datos de nivel y XP
+        function saveGameData(gameData) {
+            localStorage.setItem('gameData', JSON.stringify(gameData));
+        }
+        
+        // Actualizar estadísticas
+        function updateStats() {
+            const goals = loadGoals();
+            const today = new Date().toDateString();
+            const todayGoals = goals.filter(goal => new Date(goal.createdAt).toDateString() === today);
+            
+            const total = todayGoals.length;
+            const completed = todayGoals.filter(goal => goal.completed).length;
+            const pending = total - completed;
+            const totalXp = todayGoals.filter(goal => goal.completed).reduce((sum, goal) => sum + goal.xp, 0);
+            
+            document.getElementById('total-goals').textContent = total;
+            document.getElementById('completed-goals').textContent = completed;
+            document.getElementById('pending-goals').textContent = pending;
+            document.getElementById('total-xp').textContent = totalXp;
+        }
+        
+        // Actualizar barra de nivel
+        function updateLevelBar() {
+            const gameData = loadGameData();
+            const xpForNextLevel = gameData.level * 100;
+            const progress = (gameData.xp / xpForNextLevel) * 100;
+            
+            document.getElementById('current-level').textContent = gameData.level;
+            document.getElementById('current-xp').textContent = gameData.xp;
+            document.getElementById('next-level-xp').textContent = xpForNextLevel;
+            document.getElementById('xp-progress').style.width = `${progress}%`;
+        }
+        
+        // Ganar XP
+        function gainXP(amount) {
+            const gameData = loadGameData();
+            gameData.xp += amount;
+            gameData.totalXp += amount;
+            
+            // Comprobar si sube de nivel
+            const xpNeeded = gameData.level * 100;
+            if (gameData.xp >= xpNeeded) {
+                gameData.level++;
+                gameData.xp = gameData.xp - xpNeeded;
+                
+                // Efecto visual de subida de nivel
+                document.getElementById('current-level').classList.add('pulse');
+                setTimeout(() => {
+                    document.getElementById('current-level').classList.remove('pulse');
+                }, 1000);
+            }
+            
+            saveGameData(gameData);
+            updateLevelBar();
+        }
+        
+        // Mostrar objetivos en la lista
+        function renderGoals(filter = 'all') {
+            const goals = loadGoals();
+            const today = new Date().toDateString();
+            const todayGoals = goals.filter(goal => new Date(goal.createdAt).toDateString() === today);
+            
+            const container = document.getElementById('goals-container');
+            const emptyState = document.getElementById('empty-state');
+            
+            // Filtrar objetivos según el filtro seleccionado
+            let filteredGoals = todayGoals;
+            if (filter === 'pending') {
+                filteredGoals = todayGoals.filter(goal => !goal.completed);
+            } else if (filter === 'completed') {
+                filteredGoals = todayGoals.filter(goal => goal.completed);
+            }
+            
+            if (filteredGoals.length === 0) {
+                container.innerHTML = '<div class="empty-state" id="empty-state"><p>No hay misiones que mostrar con el filtro seleccionado.</p></div>';
+                return;
+            }
+            
+            // Ordenar objetivos: no completados primero, luego por prioridad
+            filteredGoals.sort((a, b) => {
+                if (a.completed !== b.completed) {
+                    return a.completed ? 1 : -1;
+                }
+                
+                const priorityOrder = { high: 3, medium: 2, low: 1 };
+                return priorityOrder[b.priority] - priorityOrder[a.priority];
+            });
+            
+            container.innerHTML = '';
+            
+            filteredGoals.forEach((goal, index) => {
+                const goalElement = document.createElement('div');
+                goalElement.className = `goal-item ${goal.completed ? 'completed' : ''}`;
+                
+                const priorityClass = `priority-${goal.priority}`;
+                
+                goalElement.innerHTML = `
+                    <div class="goal-checkbox">
+                        <input type="checkbox" ${goal.completed ? 'checked' : ''} data-index="${index}">
+                    </div>
+                    <div class="goal-info">
+                        <div class="goal-title">${goal.title}</div>
+                        <div class="goal-description">${goal.description || ''}</div>
+                        <div class="goal-meta">
+                            <span class="goal-game">${goal.game}</span>
+                            <span class="goal-priority ${priorityClass}">${getPriorityText(goal.priority)}</span>
+                            <span class="goal-xp">+${goal.xp} XP</span>
+                        </div>
+                    </div>
+                    <div class="goal-actions">
+                        <button class="action-btn delete-btn" data-index="${index}">Eliminar</button>
+                    </div>
+                `;
+                
+                container.appendChild(goalElement);
+            });
+            
+            // Agregar event listeners a los checkboxes y botones
+            document.querySelectorAll('.goal-checkbox input').forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    toggleGoalCompletion(parseInt(this.getAttribute('data-index')));
+                });
+            });
+            
+            document.querySelectorAll('.delete-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    deleteGoal(parseInt(this.getAttribute('data-index')));
+                });
+            });
+        }
+        
+        // Obtener texto de prioridad
+        function getPriorityText(priority) {
+            const priorityTexts = {
+                low: 'Baja',
+                medium: 'Media',
+                high: 'Alta'
+            };
+            return priorityTexts[priority];
+        }
+        
+        // Alternar estado de completado de un objetivo
+        function toggleGoalCompletion(index) {
+            const goals = loadGoals();
+            const today = new Date().toDateString();
+            const todayGoals = goals.filter(goal => new Date(goal.createdAt).toDateString() === today);
+            
+            // Encontrar el índice real en el array completo
+            const goalId = todayGoals[index].id;
+            const realIndex = goals.findIndex(goal => goal.id === goalId);
+            
+            if (realIndex !== -1) {
+                const wasCompleted = goals[realIndex].completed;
+                goals[realIndex].completed = !goals[realIndex].completed;
+                
+                // Si se completó la misión, ganar XP
+                if (!wasCompleted && goals[realIndex].completed) {
+                    gainXP(goals[realIndex].xp);
+                }
+                // Si se desmarcó, quitar XP (pero mantener el nivel)
+                else if (wasCompleted && !goals[realIndex].completed) {
+                    const gameData = loadGameData();
+                    gameData.xp = Math.max(0, gameData.xp - goals[realIndex].xp);
+                    gameData.totalXp = Math.max(0, gameData.totalXp - goals[realIndex].xp);
+                    saveGameData(gameData);
+                    updateLevelBar();
+                }
+                
+                saveGoals(goals);
+                updateStats();
+                
+                // Volver a renderizar con el filtro actual
+                const activeFilter = document.querySelector('.filter-btn.active').getAttribute('data-filter');
+                renderGoals(activeFilter);
+            }
+        }
+        
+        // Eliminar un objetivo
+        function deleteGoal(index) {
+            if (confirm('¿Estás seguro de que quieres eliminar esta misión?')) {
+                const goals = loadGoals();
+                const today = new Date().toDateString();
+                const todayGoals = goals.filter(goal => new Date(goal.createdAt).toDateString() === today);
+                
+                // Encontrar el índice real en el array completo
+                const goalId = todayGoals[index].id;
+                const realIndex = goals.findIndex(goal => goal.id === goalId);
+                
+                if (realIndex !== -1) {
+                    // Si la misión estaba completada, quitar la XP
+                    if (goals[realIndex].completed) {
+                        const gameData = loadGameData();
+                        gameData.xp = Math.max(0, gameData.xp - goals[realIndex].xp);
+                        gameData.totalXp = Math.max(0, gameData.totalXp - goals[realIndex].xp);
+                        saveGameData(gameData);
+                        updateLevelBar();
+                    }
+                    
+                    goals.splice(realIndex, 1);
+                    saveGoals(goals);
+                    updateStats();
+                    
+                    // Volver a renderizar con el filtro actual
+                    const activeFilter = document.querySelector('.filter-btn.active').getAttribute('data-filter');
+                    renderGoals(activeFilter);
+                }
+            }
+        }
+        
+        // Generar ID único
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+        
+        // Agregar nuevo objetivo
+        document.getElementById('goal-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const title = document.getElementById('goal-title').value.trim();
+            const description = document.getElementById('goal-description').value.trim();
+            const game = document.getElementById('goal-game').value.trim();
+            const priority = document.getElementById('goal-priority').value;
+            const xp = parseInt(document.getElementById('goal-xp').value);
+            
+            if (!title || !game) return;
+            
+            const newGoal = {
+                id: generateId(),
+                title,
+                description,
+                game,
+                priority,
+                xp,
+                completed: false,
+                createdAt: new Date().toISOString()
+            };
+            
+            const goals = loadGoals();
+            goals.push(newGoal);
+            saveGoals(goals);
+            
+            // Limpiar formulario
+            document.getElementById('goal-form').reset();
+            document.getElementById('goal-xp').value = "50";
+            
+            // Actualizar la interfaz
+            updateStats();
+            
+            // Volver a renderizar con el filtro actual
+            const activeFilter = document.querySelector('.filter-btn.active').getAttribute('data-filter');
+            renderGoals(activeFilter);
+        });
+        
+        // Filtros
+        document.querySelectorAll('.filter-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                this.classList.add('active');
+                
+                const filter = this.getAttribute('data-filter');
+                renderGoals(filter);
+            });
+        });
+        
+        // Inicializar la aplicación
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDate();
+            updateStats();
+            updateLevelBar();
+            renderGoals();
+        });
+    </script>
+</body>
+</html>
